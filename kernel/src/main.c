@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <limine.h>
 #include <memory.h>
+#include <devices.h>
 #include <vga.h>
 #include <fonts.h>
 #include <kernel_string.h>
@@ -30,6 +31,12 @@ static volatile struct limine_framebuffer_request framebuffer_request = {
 __attribute__((used, section(".limine_requests")))
 static volatile struct limine_memmap_request memmap_request = {
     .id = LIMINE_MEMMAP_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests")))
+static volatile struct limine_dtb_request dtb_request = {
+    .id = LIMINE_DTB_REQUEST_ID,
     .revision = 0
 };
 
@@ -67,6 +74,8 @@ void kmain(void) {
     const size_t entry_count = memmap_request.response->entry_count; 
     struct limine_memmap_entry** entries = memmap_request.response->entries;
 
+    flattened_device_tree_header_t* dtb_header = (flattened_device_tree_header_t*)dtb_request.response->dtb_ptr;
+
     init_memory_pool(entries, entry_count, true);
 
     bitmap_header_t* boot_logo_bmp_header = get_boot_sprite_sheet();
@@ -87,6 +96,8 @@ void kmain(void) {
     append_integer_to_kernel_string(&kernel_buffer, get_current_exception_level().level);
     append_c_str_to_kernel_string(&kernel_buffer, " and SCTLR_EL1 is 0x");
     append_hex_to_kernel_string(&kernel_buffer, get_sctrl_el1());
+    append_c_str_to_kernel_string(&kernel_buffer,  " and DTB Magic is 0x");
+    append_hex_to_kernel_string(&kernel_buffer, __builtin_bswap32(dtb_header->magic));
     append_c_str_to_kernel_string(&kernel_buffer, "\nIs this machine little endian? ");
     append_c_str_to_kernel_string(&kernel_buffer, is_little_endian_system() ? "yes and is FEAT_RNG_TRAP supported? " : "no and is FEAT_RNG_TRAP supported?");
     aarch64_processor_feature_t aarch64 = get_id_aa64pfr1_el1_register_decoded();
@@ -118,7 +129,7 @@ void kmain(void) {
        draw_bitmap(framebuffer, boot_logo_bmp_header, 250, 250, &tile_info);
        sleep(300);
        tile_info.tile_index++;
-       if (tile_info.tile_index > 100) {
+       if (tile_info.tile_index > 20) {
             tile_info.width = 48;
             tile_info.height = 48;
             tile_info.tile_index = 0;
