@@ -96,8 +96,12 @@ void kmain(void) {
     append_integer_to_kernel_string(&kernel_buffer, get_current_exception_level().level);
     append_c_str_to_kernel_string(&kernel_buffer, " and SCTLR_EL1 is 0x");
     append_hex_to_kernel_string(&kernel_buffer, get_sctrl_el1());
-    append_c_str_to_kernel_string(&kernel_buffer,  " and DTB Magic is 0x");
+    append_c_str_to_kernel_string(&kernel_buffer,  " and DTB magic value is 0x");
     append_hex_to_kernel_string(&kernel_buffer, __builtin_bswap32(dtb_header->magic));
+    append_c_str_to_kernel_string(&kernel_buffer,  " and DTB version is ");
+    append_integer_to_kernel_string(&kernel_buffer, __builtin_bswap32(dtb_header->version));
+    append_c_str_to_kernel_string(&kernel_buffer,  " \nFirst DTB string is ");
+    append_c_str_to_kernel_string(&kernel_buffer,  (char*)dtb_header + __builtin_bswap32(dtb_header->off_dt_strings));
     append_c_str_to_kernel_string(&kernel_buffer, "\nIs this machine little endian? ");
     append_c_str_to_kernel_string(&kernel_buffer, is_little_endian_system() ? "yes and is FEAT_RNG_TRAP supported? " : "no and is FEAT_RNG_TRAP supported?");
     aarch64_processor_feature_t aarch64 = get_id_aa64pfr1_el1_register_decoded();

@@ -2,14 +2,11 @@ qemu-system-aarch64 \
                 -M virt,acpi=off \
                 -cpu cortex-a72 \
                 -device ramfb \
-                -device qemu-xhci \
-                -device usb-kbd \
-                -device usb-tablet \
                 -device intel-hda \
                 -device hda-output \
                 -drive if=pflash,unit=0,format=raw,file=edk2-ovmf-bins/ovmf-code-aarch64.fd,readonly=on \
                 -cdrom manzana-kernel.iso \
-                -m 2G \
+                -m 4G \
                 -d int \
                 -D qemu.log \
                  -no-reboot \
