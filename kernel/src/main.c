@@ -75,6 +75,8 @@ void kmain(void) {
     struct limine_memmap_entry** entries = memmap_request.response->entries;
 
     flattened_device_tree_header_t* dtb_header = (flattened_device_tree_header_t*)dtb_request.response->dtb_ptr;
+    size_t device_count = 0;
+    fdt_reserve_entry_t* device_address_entries = get_memory_reservation_entries(dtb_header, &device_count);
 
     init_memory_pool(entries, entry_count, true);
 
@@ -87,7 +89,7 @@ void kmain(void) {
     seed_random(get_system_ticks_2());
     reset_cursor_position();
     kernel_string kernel_buffer;
-    create_empty_kernel_string(&kernel_buffer, 1024);
+    create_empty_kernel_string(&kernel_buffer, 2048);
     append_c_str_to_kernel_string(&kernel_buffer, "Manzana Kernel\nCPU Freq : ");
     append_integer_to_kernel_string(&kernel_buffer, get_current_cpu_frequency_el0() /  1000000);
     append_c_str_to_kernel_string(&kernel_buffer, "Mhz \nPMU Version 0b");
@@ -100,8 +102,17 @@ void kmain(void) {
     append_hex_to_kernel_string(&kernel_buffer, __builtin_bswap32(dtb_header->magic));
     append_c_str_to_kernel_string(&kernel_buffer,  " and DTB version is ");
     append_integer_to_kernel_string(&kernel_buffer, __builtin_bswap32(dtb_header->version));
-    append_c_str_to_kernel_string(&kernel_buffer,  " \nFirst DTB string is ");
-    append_c_str_to_kernel_string(&kernel_buffer,  (char*)dtb_header + __builtin_bswap32(dtb_header->off_dt_strings));
+    append_c_str_to_kernel_string(&kernel_buffer,  " \n and all DTB strings ");
+    char* strings = get_all_dbt_string(dtb_header);
+    size_t strings_count = 0;
+    while (strings && strings_count < __builtin_bswap32(dtb_header->size_dt_strings)) {
+        append_c_str_to_kernel_string(&kernel_buffer, (strings_count % 10 == 0) ? "\n" : " "); // Every 10 new line
+        append_c_str_to_kernel_string(&kernel_buffer, strings);
+        const size_t length = string_length(strings) + 1;
+        strings += length;
+        strings_count += length;
+    }
+    //append_hex_to_kernel_string(&kernel_buffer,  __builtin_bswap32(device_address_entries[3].address));
     append_c_str_to_kernel_string(&kernel_buffer, "\nIs this machine little endian? ");
     append_c_str_to_kernel_string(&kernel_buffer, is_little_endian_system() ? "yes and is FEAT_RNG_TRAP supported? " : "no and is FEAT_RNG_TRAP supported?");
     aarch64_processor_feature_t aarch64 = get_id_aa64pfr1_el1_register_decoded();
@@ -130,7 +141,7 @@ void kmain(void) {
     size_t frequency = get_current_cpu_frequency_el0();
     seed_random(get_system_ticks_2());
      do {
-       draw_bitmap(framebuffer, boot_logo_bmp_header, 250, 250, &tile_info);
+       draw_bitmap(framebuffer, boot_logo_bmp_header, 250, 400, &tile_info);
        sleep(300);
        tile_info.tile_index++;
        if (tile_info.tile_index > 20) {
