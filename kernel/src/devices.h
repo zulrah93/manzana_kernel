@@ -9,6 +9,31 @@
 #define FDT_PROP (0x00000003)
 #define FDT_END (0x00000009)
 
+typedef struct __attribute__((packed)) {
+    uint16_t vendor_id;
+    uint16_t device_id;
+} pci_configuration_space_header_t;
+
+#define PCI_CONFIGURATION_SPACE_HEADER_SIZE 64
+#define PCI_CONFIGURATION_SPACE_SIZE 4096
+
+void get_all_vendor_and_devicce_ids(pci_configuration_space_header_t* entries, size_t how_many) {
+    if (NULL == entries) {
+        return;
+    }
+    volatile char* headers = (char*)ECAM_VIRTUAL_ADDRESS;
+    size_t count = 0;
+    for (size_t index = 0; index < PCI_CONFIGURATION_SPACE_SIZE; index += PCI_CONFIGURATION_SPACE_HEADER_SIZE) {
+        if (count >= how_many) {
+            return;
+        }
+        pci_configuration_space_header_t* header = (pci_configuration_space_header_t*)&headers[index];
+        entries[count++] = *header;
+    }
+ }
+
+
+
 //Source: https://devicetree-specification.readthedocs.io/en/stable/flattened-format.html
 typedef struct {
     uint32_t magic;

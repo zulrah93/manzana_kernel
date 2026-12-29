@@ -4,12 +4,12 @@
 #include <stdbool.h>
 #include <limine.h>
 #include <memory.h>
-#include <devices.h>
 #include <vga.h>
 #include <fonts.h>
 #include <kernel_string.h>
 #include <system.h>
 #include <virtual_memory_setup.h>
+#include <devices.h>
 #include <intel_hda.h>
 #include <uart_logging.h>
 
@@ -89,6 +89,17 @@ void kmain(void) {
     initialize_virtual_memory();
     initialize_uart();
 
+    size_t how_many = 3;
+    pci_configuration_space_header_t headers[3];
+    get_all_vendor_and_devicce_ids(headers, how_many);
+
+    for (size_t index = 0; index < how_many; index++) {
+        LOG_STRING("Vendor ID: ");
+        LOG_HEX(headers[index].vendor_id);
+        LOG_STRING(" Device ID: ");
+        LOG_NEWLINE_HEX(headers[index].device_id);
+    }
+
     // Ensure we got a framebuffer.
     if (framebuffer_request.response == NULL
      || framebuffer_request.response->framebuffer_count < 1) {
@@ -110,13 +121,13 @@ void kmain(void) {
     uart_flag_register_t uart_flag_register = get_uart_flag_register();
 
     if (0 == uart_flag_register.uart_busy) {
-        LOG_NEWLINE_STRING("UART Not Read The Flag Register Successfully");
+        LOG_LINE_NEWLINE_STRING("UART Not Read The Flag Register Successfully");
     }
 
     initalize_intel_hda();
 
     LOG_LINE_STRING("Intel HDA Major Version: ");
-    LOG_NEWLINE_HEX(get_intel_hda_major_version());
+    LOG_LINE_NEWLINE_HEX(get_intel_hda_major_version());
 
    // fdt_node_t node = {};
    // request_device_nodes(dtb_header, &node, 1);
