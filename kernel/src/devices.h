@@ -60,7 +60,7 @@ fdt_reserve_entry_t* get_memory_reservation_entries(const flattened_device_tree_
     return entries;
 }
 
-void get_all_device_nodes(const flattened_device_tree_header_t* dbt_header, fdt_node_t* entries) {
+void request_device_nodes(const flattened_device_tree_header_t* dbt_header, fdt_node_t* entries, size_t how_many_to_request) {
     if (NULL == dbt_header) {
         return;
     }
@@ -68,7 +68,49 @@ void get_all_device_nodes(const flattened_device_tree_header_t* dbt_header, fdt_
         return;
     }
 
-    int32_t* dtb_struct_tokens = (int32_t*)((char*)dbt_header +__builtin_bswap32(dbt_header->off_dt_struct));
+    if (0 == how_many_to_request) {
+        return;
+    }
+
+    int32_t* dbt_struct_tokens = (int32_t*)((char*)dbt_header +__builtin_bswap32(dbt_header->off_dt_struct));
+    size_t node_count = 0;
+    for (size_t index = 0; index < __builtin_bswap32(dbt_header->size_dt_struct); index++) {
+        const int32_t current_token = dbt_struct_tokens[index];
+        fdt_node_t current_node;
+
+        switch (__builtin_bswap32(current_token)) {
+            case FDT_BEGIN_NODE: {
+                const char* node_name = (char*)&dbt_struct_tokens[index+1];
+                if (node_name && node_name[0] == '\0') {
+                    current_node.node_name = "/";
+                    current_node.device_property = NULL;
+                    index++;
+                    break;
+                }
+                index += string_length(node_name);
+                current_node.node_name = node_name;
+                current_node.device_property = NULL;
+                break;
+            }
+            case FDT_PROP: {
+                current_node.device_property = (device_property_t*)(&dbt_struct_tokens[index+1]);
+                index += sizeof(device_property_t);
+                break;
+            }
+            case FDT_END_NODE: {
+                if (node_count < how_many_to_request) {
+                    entries[node_count++] = current_node;
+                }
+                current_node.node_name = NULL;
+                current_node.device_property = NULL;
+                break;
+            }
+            case FDT_NOP:
+            default: {
+                break;
+            }
+        }
+    }
 }
 
 #endif

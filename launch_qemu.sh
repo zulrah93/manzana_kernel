@@ -1,11 +1,15 @@
 qemu-system-aarch64 \
                 -M virt,acpi=off \
+                -display cocoa,zoom-to-fit=on \
                 -cpu cortex-a72 \
                 -device ramfb \
                 -device intel-hda \
                 -device hda-output \
+                -audio driver=coreaudio \
+                -trace "intel_hda*" \
                 -drive if=pflash,unit=0,format=raw,file=edk2-ovmf-bins/ovmf-code-aarch64.fd,readonly=on \
                 -cdrom manzana-kernel.iso \
+                -serial stdio \
                 -m 4G \
                 -d int \
                 -D qemu.log \

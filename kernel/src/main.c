@@ -9,6 +9,9 @@
 #include <fonts.h>
 #include <kernel_string.h>
 #include <system.h>
+#include <virtual_memory_setup.h>
+#include <intel_hda.h>
+#include <uart_logging.h>
 
 // Set the base revision to 6, this is recommended as this is the latest
 // base revision described by the Limine boot protocol specification.
@@ -40,6 +43,18 @@ static volatile struct limine_dtb_request dtb_request = {
     .revision = 0
 };
 
+__attribute__((used, section(".limine_requests")))
+static volatile struct limine_hhdm_request hhdm_request = {
+    .id = LIMINE_HHDM_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests")))
+static volatile struct limine_executable_address_request address_request = {
+    .id = LIMINE_EXECUTABLE_ADDRESS_REQUEST_ID,
+    .revision = 0
+};
+
 // Finally, define the start and end markers for the Limine requests.
 // These can also be moved anywhere, to any .c file, as seen fit.
 
@@ -56,6 +71,12 @@ static void halt_catch_fire(void) {
     }
 }
 
+static void initialize_virtual_memory(void) {
+    uint64_t hhdm_offset = hhdm_request.response->offset;
+    pmm_init(memmap_request.response, hhdm_offset);
+    vmm_init(memmap_request.response, address_request.response, hhdm_offset);
+}
+
 // The following will be our kernel's entry point.
 // If renaming kmain() to something else, make sure to change the
 // linker script accordingly.
@@ -64,6 +85,9 @@ void kmain(void) {
     if (LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision) == false) {
         halt_catch_fire();
     }
+
+    initialize_virtual_memory();
+    initialize_uart();
 
     // Ensure we got a framebuffer.
     if (framebuffer_request.response == NULL
@@ -75,12 +99,27 @@ void kmain(void) {
     struct limine_memmap_entry** entries = memmap_request.response->entries;
 
     flattened_device_tree_header_t* dtb_header = (flattened_device_tree_header_t*)dtb_request.response->dtb_ptr;
-    size_t device_count = 0;
-    fdt_reserve_entry_t* device_address_entries = get_memory_reservation_entries(dtb_header, &device_count);
+    //size_t device_count = 0;
+  //  fdt_reserve_entry_t* device_address_entries = get_memory_reservation_entries(dtb_header, &device_count);
 
-    init_memory_pool(entries, entry_count, true);
+    const bool use_stack = true;
+    init_memory_pool(entries, entry_count, use_stack);
 
     bitmap_header_t* boot_logo_bmp_header = get_boot_sprite_sheet();
+
+    uart_flag_register_t uart_flag_register = get_uart_flag_register();
+
+    if (0 == uart_flag_register.uart_busy) {
+        LOG_NEWLINE_STRING("UART Not Read The Flag Register Successfully");
+    }
+
+    initalize_intel_hda();
+
+    LOG_LINE_STRING("Intel HDA Major Version: ");
+    LOG_NEWLINE_NUMBER(get_intel_hda_major_version());
+
+   // fdt_node_t node = {};
+   // request_device_nodes(dtb_header, &node, 1);
 
     // Fetch the first framebuffer.
     struct limine_framebuffer *framebuffer = framebuffer_request.response->framebuffers[0];
@@ -100,11 +139,12 @@ void kmain(void) {
     append_hex_to_kernel_string(&kernel_buffer, get_sctrl_el1());
     append_c_str_to_kernel_string(&kernel_buffer,  " and DTB magic value is 0x");
     append_hex_to_kernel_string(&kernel_buffer, __builtin_bswap32(dtb_header->magic));
-    append_c_str_to_kernel_string(&kernel_buffer,  " and DTB version is ");
+    append_c_str_to_kernel_string(&kernel_buffer,  " and DTB Version");
     append_integer_to_kernel_string(&kernel_buffer, __builtin_bswap32(dtb_header->version));
     append_c_str_to_kernel_string(&kernel_buffer,  " \n and all DTB strings ");
     char* strings = get_all_dbt_string(dtb_header);
     size_t strings_count = 0;
+    //append_c_str_to_kernel_string(&kernel_buffer, node.node_name);
     while (strings && strings_count < __builtin_bswap32(dtb_header->size_dt_strings)) {
         append_c_str_to_kernel_string(&kernel_buffer, (strings_count % 10 == 0) ? "\n" : " "); // Every 10 new line
         append_c_str_to_kernel_string(&kernel_buffer, strings);

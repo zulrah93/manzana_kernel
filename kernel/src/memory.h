@@ -7,7 +7,7 @@
 #include <stdbool.h>
 #include <utility.h>
 
-#define SLIDE_ADDRESS (0xffffffff80000000)
+#define SLIDE_ADDRESS (0x80000000)
 
 // GCC and Clang reserve the right to generate calls to the following
 // 4 functions even if they are not directly called.
