@@ -12,6 +12,15 @@
 typedef struct __attribute__((packed)) {
     uint16_t vendor_id;
     uint16_t device_id;
+    uint16_t pci_command;
+    uint16_t pci_status;
+    uint8_t revision_id;
+    uint32_t class_code : 24;
+    uint8_t cache_line_size;
+    uint8_t master_latency_timer;
+    uint8_t header_type;
+    uint8_t bist;
+    uint64_t pci_base_address_register;
 } pci_configuration_space_header_t;
 
 #define PCI_CONFIGURATION_SPACE_HEADER_SIZE 64

@@ -97,7 +97,13 @@ void kmain(void) {
         LOG_STRING("Vendor ID: ");
         LOG_HEX(headers[index].vendor_id);
         LOG_STRING(" Device ID: ");
-        LOG_NEWLINE_HEX(headers[index].device_id);
+        LOG_HEX(headers[index].device_id);
+        LOG_STRING(" Revision ID: ");
+        LOG_HEX(headers[index].revision_id);
+        LOG_STRING(" Header Type: ");
+        LOG_NUMBER(headers[index].header_type & 0x7F);
+        LOG_STRING(" BAR0: ");
+        LOG_NEWLINE_HEX(headers[index].pci_base_address_register);
     }
 
     // Ensure we got a framebuffer.

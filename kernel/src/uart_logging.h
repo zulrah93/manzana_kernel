@@ -126,7 +126,7 @@ void log_file_line_number(int32_t line, char* file_name, int64_t number, bool ne
 
 #define LOG_NEWLINE_STRING(string) log_string(string, true);
 
-#define LOG_NUMBER(number) log_number(number, false);
+#define LOG_NUMBER(number) log_number(number, false, false);
 
 #define LOG_NEWLINE_NUMBER(number) log_number(number, true);
 
