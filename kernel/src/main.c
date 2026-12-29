@@ -116,7 +116,7 @@ void kmain(void) {
     initalize_intel_hda();
 
     LOG_LINE_STRING("Intel HDA Major Version: ");
-    LOG_NEWLINE_NUMBER(get_intel_hda_major_version());
+    LOG_NEWLINE_HEX(get_intel_hda_major_version());
 
    // fdt_node_t node = {};
    // request_device_nodes(dtb_header, &node, 1);

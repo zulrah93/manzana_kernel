@@ -72,23 +72,37 @@ void log_file_line_string(int32_t line, char* file_name, char* string, bool new_
 
 }
 
-void log_file_line_number(int32_t line, char* file_name, int64_t number, bool new_line) {
+void log_file_line_number(int32_t line, char* file_name, int64_t number, bool new_line, bool use_hex) {
+
     if (NULL == file_name) {
         return;
     }
-    char string[10];
+
+    char string[12];
     memset(string, '\0', sizeof(string));
-    integer_to_string(string, number);
+    if (!use_hex) {
+        integer_to_string(string, number);
+        log_file_line_string(line, file_name, string, new_line);
+        return;
+    }
+
+    string[0] = '0';
+    string[1] = 'x';
+    integer_to_hex_string(string+2, number);
     log_file_line_string(line, file_name, string, new_line);
 }
 
-#define LOG_LINE_STRING(string) log_file_line_string(__LINE__, __FILE__, string, false)
+#define LOG_LINE_STRING(string) log_file_line_string(__LINE__, __FILE__, string, false);
+
+#define LOG_NEWLINE_STRING(string) log_file_line_string(__LINE__, __FILE__, string, true);
 
 #define LOG_LINE_NUMBER(number) log_file_line_number(__LINE__, __FILE__, number, false);
 
-#define LOG_NEWLINE_STRING(string) log_file_line_string(__LINE__, __FILE__, string, true)
-
 #define LOG_NEWLINE_NUMBER(number) log_file_line_number(__LINE__, __FILE__, number, true);
+
+#define LOG_LINE_HEX(number) log_file_line_number(__LINE__, __FILE__, number, false, true);
+
+#define LOG_NEWLINE_HEX(number) log_file_line_number(__LINE__, __FILE__, number, true, true);
 
 
 #endif

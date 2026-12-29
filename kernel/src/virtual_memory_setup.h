@@ -10,6 +10,7 @@
 #define ECAM_PHYSICAL_ADDRESS (0x4010000000) // PCI-E stuff
 #define ECAM_VIRTUAL_ADDRESS (0xfffffff000000000ULL)
 
+
 #define VMM_WRITE       (1u << 0)
 #define VMM_EXEC        (1u << 1)
 #define VMM_USER        (1u << 2)
