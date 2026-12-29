@@ -89,10 +89,18 @@ void kmain(void) {
     initialize_virtual_memory();
     initialize_uart();
 
-    size_t how_many = 3;
-    pci_configuration_space_header_t headers[3];
-    get_all_vendor_and_devicce_ids(headers, how_many);
+    uart_flag_register_t uart_flag_register = get_uart_flag_register();
 
+    if (0 == uart_flag_register.uart_busy) {
+        LOG_LINE_NEWLINE_STRING("UART Not Read The Flag Register Successfully");
+    }
+
+    initalize_intel_hda();
+
+    const size_t how_many = 3;
+    pci_configuration_space_header_t headers[how_many];
+    get_all_vendor_and_devicce_ids(headers, how_many);
+    LOG_LINE_STRING(" ");
     for (size_t index = 0; index < how_many; index++) {
         LOG_STRING("Vendor ID: ");
         LOG_HEX(headers[index].vendor_id);
@@ -100,6 +108,8 @@ void kmain(void) {
         LOG_HEX(headers[index].device_id);
         LOG_STRING(" Revision ID: ");
         LOG_HEX(headers[index].revision_id);
+        LOG_STRING(" Class Code: ");
+        LOG_HEX(headers[index].class_code);
         LOG_STRING(" Header Type: ");
         LOG_NUMBER(headers[index].header_type & 0x7F);
         LOG_STRING(" BAR0: ");
@@ -124,16 +134,8 @@ void kmain(void) {
 
     bitmap_header_t* boot_logo_bmp_header = get_boot_sprite_sheet();
 
-    uart_flag_register_t uart_flag_register = get_uart_flag_register();
-
-    if (0 == uart_flag_register.uart_busy) {
-        LOG_LINE_NEWLINE_STRING("UART Not Read The Flag Register Successfully");
-    }
-
-    initalize_intel_hda();
-
-    LOG_LINE_STRING("Intel HDA Major Version: ");
-    LOG_LINE_NEWLINE_HEX(get_intel_hda_major_version());
+   // LOG_LINE_STRING("Intel HDA Major Version: ");
+  //  LOG_LINE_NEWLINE_HEX(get_intel_hda_major_version());
 
    // fdt_node_t node = {};
    // request_device_nodes(dtb_header, &node, 1);

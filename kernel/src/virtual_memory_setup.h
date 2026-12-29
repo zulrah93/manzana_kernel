@@ -5,7 +5,7 @@
 
 #define UART_PHYSICAL_ADDRESS (0x09000000ULL)
 #define UART_VIRTUAL_ADDRESS (0xffffd00000000000ULL)
-#define INTEL_HDA_PHYSICAL_ADDRESS (0x10000000)
+#define INTEL_HDA_PHYSICAL_ADDRESS (0x10040000)
 #define INTEL_HDA_VIRTUAL_ADDRESS (0xffffff0000000000ULL)
 #define ECAM_PHYSICAL_ADDRESS (0x4010000000) // PCI-E stuff
 #define ECAM_VIRTUAL_ADDRESS (0xfffffff000000000ULL)
@@ -200,10 +200,10 @@ static void map_kernel_part(struct limine_executable_address_response *kaddr,
 
 static void map_hhdm(struct limine_memmap_response *memmap, uint64_t hhdm_offset) {
     for (uint64_t i = 0; i < memmap->entry_count; i++) {
-        struct limine_memmap_entry *e = memmap->entries[i];
+        struct limine_memmap_entry *entry = memmap->entries[i];
         uint32_t flags = VMM_WRITE;
 
-        switch (e->type) {
+        switch (entry->type) {
         case LIMINE_MEMMAP_USABLE:
         case LIMINE_MEMMAP_BOOTLOADER_RECLAIMABLE:
         case LIMINE_MEMMAP_EXECUTABLE_AND_MODULES:
@@ -218,8 +218,8 @@ static void map_hhdm(struct limine_memmap_response *memmap, uint64_t hhdm_offset
             continue;
         }
 
-        uint64_t start = e->base & ~(PAGE_SIZE - 1);
-        uint64_t end = (e->base + e->length + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
+        uint64_t start = entry->base & ~(PAGE_SIZE - 1);
+        uint64_t end = (entry->base + entry->length + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
         for (uint64_t physical_address = start; physical_address < end; physical_address += PAGE_SIZE) {
             must_map(kernel_root, physical_address + hhdm_offset, physical_address, flags);
         }
@@ -265,9 +265,12 @@ void vmm_init(struct limine_memmap_response *memmap,
 
     map_hhdm(memmap, hhdm_offset);
 
-    must_map(kernel_root, ECAM_VIRTUAL_ADDRESS, ECAM_PHYSICAL_ADDRESS, VMM_WRITE | VMM_DEVICE);
+    for (size_t page_count = 0; page_count < 256; page_count++) {
+        must_map(kernel_root, ECAM_VIRTUAL_ADDRESS + (page_count * PAGE_SIZE),
+            ECAM_PHYSICAL_ADDRESS + (page_count * PAGE_SIZE), VMM_WRITE | VMM_DEVICE);
+    }
     must_map(kernel_root, UART_VIRTUAL_ADDRESS, UART_PHYSICAL_ADDRESS, VMM_WRITE | VMM_DEVICE);
-    must_map(kernel_root, INTEL_HDA_VIRTUAL_ADDRESS, INTEL_HDA_PHYSICAL_ADDRESS, VMM_WRITE | VMM_DEVICE);
+  //  must_map(kernel_root, INTEL_HDA_VIRTUAL_ADDRESS, INTEL_HDA_PHYSICAL_ADDRESS, VMM_WRITE | VMM_DEVICE);
 
 
     uint64_t empty_root = pmm_alloc_page();

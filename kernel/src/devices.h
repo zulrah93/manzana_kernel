@@ -1,7 +1,9 @@
-#ifndef DEVICES_H
-#define DEVICES_H
+#ifndef PCI_DEVICES_H
+#define PCI_DEVICES_H
 
 #include <stdint.h>
+
+#include "uart_logging.h"
 
 #define FDT_BEGIN_NODE (0x00000001)
 #define FDT_END_NODE (0x00000002)
@@ -25,19 +27,33 @@ typedef struct __attribute__((packed)) {
 
 #define PCI_CONFIGURATION_SPACE_HEADER_SIZE 64
 #define PCI_CONFIGURATION_SPACE_SIZE 4096
+#define BUS_COUNT 256
+#define DEVICE_COUNT 32 // 32 PCI Devices for every PCI Bus
+
+pci_configuration_space_header_t get_header_at(uint8_t bus, uint8_t device, uint8_t function) {
+    volatile char* ecam_address = (char*)(ECAM_VIRTUAL_ADDRESS + ((bus << 20) | (device << 15) | (function << 12)));
+   // LOG_LINE_NEWLINE_HEX((uint64_t)ecam_address);
+    return *((pci_configuration_space_header_t*)ecam_address);
+}
 
 void get_all_vendor_and_devicce_ids(pci_configuration_space_header_t* entries, size_t how_many) {
     if (NULL == entries) {
         return;
     }
-    volatile char* headers = (char*)ECAM_VIRTUAL_ADDRESS;
+    if (0 == how_many) {
+        return;
+    }
     size_t count = 0;
-    for (size_t index = 0; index < PCI_CONFIGURATION_SPACE_SIZE; index += PCI_CONFIGURATION_SPACE_HEADER_SIZE) {
-        if (count >= how_many) {
-            return;
+    for (size_t bus = 0; bus < BUS_COUNT; bus++) {
+        for (size_t device = 0; device < DEVICE_COUNT; device++) {
+            if (count >= how_many) {
+                return;
+            }
+            pci_configuration_space_header_t header = get_header_at((char)bus, (char)device, 0);
+            if (header.vendor_id != 0xFFFF) {
+                entries[count++] = header;
+            }
         }
-        pci_configuration_space_header_t* header = (pci_configuration_space_header_t*)&headers[index];
-        entries[count++] = *header;
     }
  }
 

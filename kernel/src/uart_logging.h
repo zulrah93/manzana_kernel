@@ -65,7 +65,7 @@ void log_string(char* string, bool new_line) {
 
 }
 
-void log_number(int64_t number, bool new_line, bool use_hex) {
+void log_number(uint64_t number, bool new_line, bool use_hex) {
     char string[12];
     memset(string, '\0', sizeof(string));
     if (!use_hex) {
@@ -101,7 +101,7 @@ void log_file_line_string(int32_t line, char* file_name, char* string, bool new_
 
 }
 
-void log_file_line_number(int32_t line, char* file_name, int64_t number, bool new_line, bool use_hex) {
+void log_file_line_number(int32_t line, char* file_name, uint64_t number, bool new_line, bool use_hex) {
 
     if (NULL == file_name) {
         return;
