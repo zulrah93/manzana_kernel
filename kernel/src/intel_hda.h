@@ -7,6 +7,9 @@
 
 #include "devices.h"
 
+#define INTEL_HDA_VENDOR_ID (0x8086)
+#define INTEL_HDA_DEVICE_ID (0x2668)
+
 typedef struct {
     uint8_t addressing_is_64_bits : 1;
     uint8_t number_of_serial_data_out_signals : 2;
@@ -19,7 +22,7 @@ bool initalize_intel_hda() {
     uint8_t bus = '\0';
     uint8_t device = '\0';
     uint8_t function = '\0';
-    if (!get_bus_device_function(0x8086, 0x2668, &bus, &device, &function)) {
+    if (!get_bus_device_function(INTEL_HDA_VENDOR_ID, INTEL_HDA_DEVICE_ID, &bus, &device, &function)) {
         return false;
     }
 

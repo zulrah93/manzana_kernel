@@ -9,38 +9,87 @@ Taking exception 11 [Hypervisor Call] on CPU 0
 Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
 ...with ESR 0x0/0x3810000
-...with SPSR 0x305
-...with ELR 0x13f812344
+...with SPSR 0x80000305
+...with ELR 0x13f7ff69c
 ...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f812344
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f7ff69c
 Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
 ...with ESR 0x0/0x3c18000
 ...with SPSR 0x60000305
-...with ELR 0x13f7fdbd8
+...with ELR 0x13f7fd8ec
 ...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f7fdbd8
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f7fd8ec
 Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
 ...with ESR 0x0/0x3c18000
-...with SPSR 0x80000305
-...with ELR 0x47960868
+...with SPSR 0xa0000305
+...with ELR 0x47954000
 ...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x47960868
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x47954000
+Taking exception 5 [IRQ] on CPU 0
+...from EL1 to EL1
+...with ESR 0x0/0x3810000
+...with SPSR 0x60000305
+...with ELR 0x13f007300
+...to EL1 PC 0x13f800280 PSTATE 0x3c5
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f007300
 Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
 ...with ESR 0x0/0x3800000
 ...with SPSR 0x60000305
-...with ELR 0x13f199d7c
+...with ELR 0x13f2542c4
 ...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f199d7c
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f2542c4
 Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
-...with ESR 0x0/0x3010000
+...with ESR 0x0/0x3810000
 ...with SPSR 0x60000305
-...with ELR 0x479608e8
+...with ELR 0x13f16a740
 ...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x479608e8
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f16a740
+Taking exception 5 [IRQ] on CPU 0
+...from EL1 to EL1
+...with ESR 0x0/0x3000000
+...with SPSR 0x80000305
+...with ELR 0x13f7ce040
+...to EL1 PC 0x13f800280 PSTATE 0x3c5
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f7ce040
+Taking exception 5 [IRQ] on CPU 0
+...from EL1 to EL1
+...with ESR 0x0/0x3000000
+...with SPSR 0x60000305
+...with ELR 0x479608e4
+...to EL1 PC 0x13f800280 PSTATE 0x3c5
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x479608e4
+Taking exception 5 [IRQ] on CPU 0
+...from EL1 to EL1
+...with ESR 0x0/0x3410000
+...with SPSR 0x80000305
+...with ELR 0x13f80b124
+...to EL1 PC 0x13f800280 PSTATE 0x3c5
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f80b124
+Taking exception 5 [IRQ] on CPU 0
+...from EL1 to EL1
+...with ESR 0x0/0x3410000
+...with SPSR 0x80000305
+...with ELR 0x13f80b124
+...to EL1 PC 0x13f800280 PSTATE 0x3c5
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f80b124
+Taking exception 5 [IRQ] on CPU 0
+...from EL1 to EL1
+...with ESR 0x0/0x3410000
+...with SPSR 0x80000305
+...with ELR 0x13f80b124
+...to EL1 PC 0x13f800280 PSTATE 0x3c5
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f80b124
+Taking exception 5 [IRQ] on CPU 0
+...from EL1 to EL1
+...with ESR 0x0/0x3410000
+...with SPSR 0x20000305
+...with ELR 0x13f80b124
+...to EL1 PC 0x13f800280 PSTATE 0x3c5
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f80b124
 Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
 ...with ESR 0x0/0x3810000
@@ -50,57 +99,8 @@ Taking exception 5 [IRQ] on CPU 0
 Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f7ff69c
 Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
-...with ESR 0x0/0x3000000
-...with SPSR 0x20000305
-...with ELR 0x4796949c
-...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x4796949c
-Taking exception 5 [IRQ] on CPU 0
-...from EL1 to EL1
-...with ESR 0x0/0x3810000
-...with SPSR 0x60000305
-...with ELR 0x47955314
-...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x47955314
-Taking exception 5 [IRQ] on CPU 0
-...from EL1 to EL1
-...with ESR 0x0/0x3800000
-...with SPSR 0x60000305
-...with ELR 0x4796a12c
-...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x4796a12c
-Taking exception 5 [IRQ] on CPU 0
-...from EL1 to EL1
 ...with ESR 0x0/0x3410000
 ...with SPSR 0x80000305
-...with ELR 0x13f80b124
-...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f80b124
-Taking exception 5 [IRQ] on CPU 0
-...from EL1 to EL1
-...with ESR 0x0/0x3410000
-...with SPSR 0x20000305
-...with ELR 0x479565d8
-...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x479565d8
-Taking exception 5 [IRQ] on CPU 0
-...from EL1 to EL1
-...with ESR 0x0/0x3410000
-...with SPSR 0x80000305
-...with ELR 0x13f80b124
-...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f80b124
-Taking exception 5 [IRQ] on CPU 0
-...from EL1 to EL1
-...with ESR 0x0/0x3410000
-...with SPSR 0x80000305
-...with ELR 0x13f80b124
-...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f80b124
-Taking exception 5 [IRQ] on CPU 0
-...from EL1 to EL1
-...with ESR 0x0/0x3410000
-...with SPSR 0x20000305
 ...with ELR 0x13f80b124
 ...to EL1 PC 0x13f800280 PSTATE 0x3c5
 Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f80b124
@@ -148,22 +148,8 @@ Taking exception 5 [IRQ] on CPU 0
 Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13ed34ab8
 Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
-...with ESR 0x0/0x3800000
-...with SPSR 0x20000305
-...with ELR 0x13ed34ab8
-...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13ed34ab8
-Taking exception 5 [IRQ] on CPU 0
-...from EL1 to EL1
-...with ESR 0x0/0x3810000
-...with SPSR 0x20000305
-...with ELR 0x13ed34ab8
-...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13ed34ab8
-Taking exception 5 [IRQ] on CPU 0
-...from EL1 to EL1
 ...with ESR 0x0/0x3410000
-...with SPSR 0x20000305
+...with SPSR 0x80000305
 ...with ELR 0x13f80b124
 ...to EL1 PC 0x13f800280 PSTATE 0x3c5
 Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f80b124
@@ -178,16 +164,16 @@ Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
 ...with ESR 0x0/0x3410000
 ...with SPSR 0x80000305
-...with ELR 0x13ed54874
+...with ELR 0x13ed54860
 ...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13ed54874
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13ed54860
 Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
 ...with ESR 0x0/0x3810000
-...with SPSR 0x80000305
-...with ELR 0x13ed31a38
+...with SPSR 0x60000305
+...with ELR 0x13f7ffa04
 ...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13ed31a38
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f7ffa04
 Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
 ...with ESR 0x0/0x3800000
@@ -653,13 +639,6 @@ Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f7ffa04
 Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
 ...with ESR 0x0/0x3800000
-...with SPSR 0x60000305
-...with ELR 0x13f7ffa04
-...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f7ffa04
-Taking exception 5 [IRQ] on CPU 0
-...from EL1 to EL1
-...with ESR 0x0/0x3810000
 ...with SPSR 0x60000305
 ...with ELR 0x13f7ffa04
 ...to EL1 PC 0x13f800280 PSTATE 0x3c5
@@ -2277,13 +2256,6 @@ Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f7ffa04
 Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
 ...with ESR 0x0/0x3800000
-...with SPSR 0x60000305
-...with ELR 0x13f7ffa04
-...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13f7ffa04
-Taking exception 5 [IRQ] on CPU 0
-...from EL1 to EL1
-...with ESR 0x0/0x3810000
 ...with SPSR 0x60000305
 ...with ELR 0x13f7ffa04
 ...to EL1 PC 0x13f800280 PSTATE 0x3c5
@@ -2292,9 +2264,9 @@ Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
 ...with ESR 0x0/0x3810000
 ...with SPSR 0x80000305
-...with ELR 0x13ed2f0ac
+...with ELR 0x13ed5357c
 ...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13ed2f0ac
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13ed5357c
 Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
 ...with ESR 0x0/0x3410000
@@ -2306,16 +2278,16 @@ Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
 ...with ESR 0x0/0x3410000
 ...with SPSR 0x60000305
-...with ELR 0x13ed4d4cc
+...with ELR 0x13ed4b084
 ...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13ed4d4cc
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13ed4b084
 Taking exception 5 [IRQ] on CPU 0
 ...from EL1 to EL1
 ...with ESR 0x0/0x3410000
-...with SPSR 0x80000305
-...with ELR 0x13ed318c0
+...with SPSR 0x20000305
+...with ELR 0x13ed55000
 ...to EL1 PC 0x13f800280 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13ed318c0
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0x13ed55000
 Taking exception 3 [Prefetch Abort] on CPU 0
 ...from EL1 to EL1
 ...with ESR 0x21/0x86000004
@@ -2323,4 +2295,4 @@ Taking exception 3 [Prefetch Abort] on CPU 0
 ...with SPSR 0x800003c4
 ...with ELR 0x13ed58838
 ...to EL1 PC 0xffff00013ed59000 PSTATE 0x3c5
-Exception return from AArch64 EL1 to AArch64 EL1 PC 0xffffffff80002870
+Exception return from AArch64 EL1 to AArch64 EL1 PC 0xffffffff80002890

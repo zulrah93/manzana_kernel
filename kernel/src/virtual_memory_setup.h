@@ -1,14 +1,15 @@
 #ifndef VIRT_MEM_SETUP_H
 #define VIRT_MEM_SETUP_H
 
-#define PAGE_SIZE 4096ULL
-
 #define UART_PHYSICAL_ADDRESS (0x09000000ULL)
 #define UART_VIRTUAL_ADDRESS (0xffffd00000000000ULL)
 #define INTEL_HDA_PHYSICAL_ADDRESS (0x10000000UL)
 #define INTEL_HDA_VIRTUAL_ADDRESS (0xffffff0000000000ULL)
 #define ECAM_PHYSICAL_ADDRESS (0x4010000000) // PCI-E stuff
 #define ECAM_VIRTUAL_ADDRESS (0xfffffff000000000ULL)
+
+#define HEAP_PHYSICAL_ADDRESS (0x100000000UL)
+
 
 
 #define VMM_WRITE       (1u << 0)
@@ -265,13 +266,17 @@ void vmm_init(struct limine_memmap_response *memmap,
 
     map_hhdm(memmap, hhdm_offset);
 
-    for (size_t page_count = 0; page_count < 256; page_count++) {
+    for (size_t page_count = 0; page_count < 17; page_count++) {
         must_map(kernel_root, ECAM_VIRTUAL_ADDRESS + (page_count * PAGE_SIZE),
             ECAM_PHYSICAL_ADDRESS + (page_count * PAGE_SIZE), VMM_WRITE | VMM_DEVICE);
     }
     must_map(kernel_root, UART_VIRTUAL_ADDRESS, UART_PHYSICAL_ADDRESS, VMM_WRITE | VMM_DEVICE);
     must_map(kernel_root, INTEL_HDA_VIRTUAL_ADDRESS, INTEL_HDA_PHYSICAL_ADDRESS, VMM_WRITE | VMM_DEVICE);
 
+    for (size_t page_count = 0; page_count < HEAP_SIZE_IN_PAGES; page_count++) {
+        must_map(kernel_root, HEAP_VIRTUAL_ADDRESS + (page_count * PAGE_SIZE),
+            HEAP_PHYSICAL_ADDRESS + (page_count * PAGE_SIZE), VMM_WRITE);
+    }
 
     uint64_t empty_root = pmm_alloc_page();
     uint64_t ident_root = pmm_alloc_page();

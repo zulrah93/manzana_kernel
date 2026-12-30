@@ -3,12 +3,12 @@
 #include <stddef.h>
 #include <stdbool.h>
 #include <limine.h>
-#include <memory.h>
+#include <system.h>
+#include <heap.h>
+#include <virtual_memory_setup.h>
 #include <vga.h>
 #include <fonts.h>
 #include <kernel_string.h>
-#include <system.h>
-#include <virtual_memory_setup.h>
 #include <intel_hda.h>
 #include <uart_logging.h>
 
@@ -94,6 +94,9 @@ void kmain(void) {
         LOG_LINE_NEWLINE_STRING("UART Not Read The Flag Register Successfully");
     }
 
+    LOG_LINE_STRING("HHDM Offset: ");
+    LOG_NEWLINE_HEX(hhdm_request.response->offset);
+
     if (!initalize_intel_hda()) {
         LOG_LINE_NEWLINE_STRING("Failed to initialize Intel-HDA PCI Device :(");
     }
@@ -130,7 +133,7 @@ void kmain(void) {
     //size_t device_count = 0;
   //  fdt_reserve_entry_t* device_address_entries = get_memory_reservation_entries(dtb_header, &device_count);
 
-    const bool use_stack = true;
+    const bool use_stack = false;
     init_memory_pool(entries, entry_count, use_stack);
 
     bitmap_header_t* boot_logo_bmp_header = get_boot_sprite_sheet();
@@ -148,6 +151,8 @@ void kmain(void) {
 
     // Fetch the first framebuffer.
     struct limine_framebuffer *framebuffer = framebuffer_request.response->framebuffers[0];
+    LOG_LINE_STRING("Framebuffer is located @ ");
+    LOG_NEWLINE_HEX((uint64_t)framebuffer->address);
     id_aa64pfr0_el1 features = get_id_aa64pfr0_el1();
     clear_screen(framebuffer, BLUE);
     seed_random(get_system_ticks_2());

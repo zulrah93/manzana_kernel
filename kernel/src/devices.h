@@ -49,10 +49,10 @@ uint64_t get_base_address_from_pci_bar(pci_configuration_space_header_t* header)
 
 #define PCI_CMD_MEMORY  (1u << 1)
 #define PCI_CMD_MASTER  (1u << 2)
-#define PCI_CONFIGURATION_SPACE_HEADER_SIZE 64
-#define PCI_CONFIGURATION_SPACE_SIZE 4096
-#define BUS_COUNT 256
-#define DEVICE_COUNT 32 // 32 PCI Devices for every PCI Bus
+#define PCI_CONFIGURATION_SPACE_HEADER_SIZE (64)
+#define PCI_CONFIGURATION_SPACE_SIZE (4096)
+#define BUS_COUNT (256)
+#define DEVICE_COUNT (32) // 32 PCI Devices for every PCI Bus
 
 pci_configuration_space_header_t get_pci_header_at(uint8_t bus, uint8_t device, uint8_t function) {
     volatile char* ecam_address = (char*)(ECAM_VIRTUAL_ADDRESS + ((bus << 20) | (device << 15) | (function << 12)));
@@ -66,7 +66,7 @@ pci_configuration_space_header_t* get_true_pci_header_at(uint8_t bus, uint8_t de
 
 
 
-bool get_bus_device_function(uint16_t vendor_id, uint16_t device_id, uint8_t* bus, uint8_t* device, uint8_t* function) {
+bool get_bus_device_function(uint16_t vendor_id, uint16_t device_id, uint8_t* restrict bus, uint8_t* restrict device, uint8_t* restrict function) {
 
     if (NULL == bus || NULL == device || NULL == function) {
             return false;

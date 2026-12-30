@@ -1,5 +1,5 @@
 #ifndef PAGING_H
-#define PAGIN_H
+#define PAGING_H
 
 #include <stdint.h>
 

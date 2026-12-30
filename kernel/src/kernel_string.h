@@ -2,7 +2,6 @@
 #define KERNEL_STRING_H
 
 #include <utility.h>
-#include <memory.h>
 #include <fonts.h>
 
 //Used to create strings for kernel usage of fixed capacity

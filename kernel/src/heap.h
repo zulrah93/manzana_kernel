@@ -1,5 +1,5 @@
-#ifndef K_MALLOC_H
-#define K_MALLOC_H
+#ifndef HEAP_H
+#define HEAP_H
 
 #include <limine.h>
 #include <stdint.h>
@@ -7,13 +7,11 @@
 #include <stdbool.h>
 #include <utility.h>
 
-#define SLIDE_ADDRESS (0x80000000)
+#define PAGE_SIZE 4096ULL
+#define HEAP_SIZE_IN_PAGES (256) // Our kernel assumes a certain amount of RAM
+#define HEAP_SIZE_IN_BYTES (HEAP_SIZE_IN_PAGES * PAGE_SIZE)
+#define HEAP_VIRTUAL_ADDRESS (0xffffffff00000000ULL)
 
-// GCC and Clang reserve the right to generate calls to the following
-// 4 functions even if they are not directly called.
-// Implement them as the C specification mandates.
-// DO NOT remove or rename these functions, or stuff will eventually break!
-// They CAN be moved to a different .c file.
 
 void *memcpy(void *restrict dest, const void *restrict src, size_t n) {
     uint8_t *restrict pdest = (uint8_t *restrict)dest;
@@ -75,15 +73,17 @@ typedef struct {
 } heap_header_t;
 
 // Global variables to manage heap and constants
-#define HEAP_CAPACITY 50000
+#define STACK_CAPACITY (50000)
 static heap_header_t* start_of_heap = NULL;
 static size_t heap_usage_bytes = 0; // Includes meta information as well 
-static uint8_t  stack[HEAP_CAPACITY];
+static uint8_t  stack[STACK_CAPACITY];
 
 bool init_memory_pool(struct limine_memmap_entry** entries, const size_t entries_size, bool use_stack_allocation) {
-    
+
+    heap_usage_bytes = 0;
+
     if (use_stack_allocation) {
-         memset(stack, 0, HEAP_CAPACITY);
+         memset(stack, 0, STACK_CAPACITY);
          start_of_heap = (heap_header_t*)&stack[0];
          start_of_heap->is_free = true;
          start_of_heap->block_size_bytes = 0;
@@ -94,17 +94,10 @@ bool init_memory_pool(struct limine_memmap_entry** entries, const size_t entries
         return false;
     }
 
-    for(size_t index = 0; index < entries_size; index++) {
-        if (entries[index]->type == LIMINE_MEMMAP_USABLE) {
-            start_of_heap = (heap_header_t*)(entries[index]->base);
-            memset(start_of_heap, 0, sizeof(heap_header_t));
-            start_of_heap->is_free = true;
-            start_of_heap->block_size_bytes = 0;
-            return true;
-        }
-    }
-
-    heap_usage_bytes = 0;
+    start_of_heap = (heap_header_t*)HEAP_VIRTUAL_ADDRESS;
+    memset(start_of_heap, 0, HEAP_SIZE_IN_BYTES);
+    start_of_heap->is_free = true;
+    start_of_heap->block_size_bytes = 0;
     
     return NULL != start_of_heap;
 }
@@ -115,7 +108,7 @@ void* k_malloc(size_t bytes) {
         return NULL;
     }
 
-    if ((heap_usage_bytes + (sizeof(heap_header_t) + bytes)) >= HEAP_CAPACITY) {
+    if ((heap_usage_bytes + (sizeof(heap_header_t) + bytes)) >= HEAP_SIZE_IN_BYTES) {
         return NULL;
     }
 
