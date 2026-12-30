@@ -9,7 +9,6 @@
 #include <kernel_string.h>
 #include <system.h>
 #include <virtual_memory_setup.h>
-#include <devices.h>
 #include <intel_hda.h>
 #include <uart_logging.h>
 
@@ -95,13 +94,15 @@ void kmain(void) {
         LOG_LINE_NEWLINE_STRING("UART Not Read The Flag Register Successfully");
     }
 
-    initalize_intel_hda();
+    if (!initalize_intel_hda()) {
+        LOG_LINE_NEWLINE_STRING("Failed to initialize Intel-HDA PCI Device :(");
+    }
 
     const size_t how_many = 3;
     pci_configuration_space_header_t headers[how_many];
-    get_all_vendor_and_devicce_ids(headers, how_many);
-    LOG_LINE_STRING(" ");
+    get_all_vendor_and_devices_ids(headers, how_many);
     for (size_t index = 0; index < how_many; index++) {
+        LOG_LINE_STRING(" ");
         LOG_STRING("Vendor ID: ");
         LOG_HEX(headers[index].vendor_id);
         LOG_STRING(" Device ID: ");
@@ -113,7 +114,7 @@ void kmain(void) {
         LOG_STRING(" Header Type: ");
         LOG_NUMBER(headers[index].header_type & 0x7F);
         LOG_STRING(" BAR0: ");
-        LOG_NEWLINE_HEX(headers[index].pci_base_address_register);
+        LOG_NEWLINE_HEX(get_base_address_from_pci_bar(&headers[index]));
     }
 
     // Ensure we got a framebuffer.
@@ -134,8 +135,13 @@ void kmain(void) {
 
     bitmap_header_t* boot_logo_bmp_header = get_boot_sprite_sheet();
 
-   // LOG_LINE_STRING("Intel HDA Major Version: ");
-  //  LOG_LINE_NEWLINE_HEX(get_intel_hda_major_version());
+    intel_hda_global_capabilities_t global_capabilities = get_intel_hda_global_capabilities();
+
+    LOG_LINE_STRING("Number of Output Streams Supported: ");
+    LOG_NEWLINE_NUMBER(global_capabilities.number_of_output_streams_supported);
+
+    LOG_LINE_STRING("Intel HDA Major Version: ");
+    LOG_LINE_NEWLINE_HEX(get_intel_hda_major_version());
 
    // fdt_node_t node = {};
    // request_device_nodes(dtb_header, &node, 1);

@@ -11,6 +11,14 @@
 #define FDT_PROP (0x00000003)
 #define FDT_END (0x00000009)
 
+//Source: https://edc.intel.com/content/www/id/id/design/publications/14th-generation-core-processors-ioe-p-registers/base-address-register-0-bar0-offset-10_1/
+typedef struct {
+    uint8_t memory_space_indicator : 1;
+    uint8_t memory_mapping_type : 2;
+    uint8_t prefetachable_memory : 1;
+    uint32_t base_address : 28;
+} pci_base_address_register_t; // To represent BAR0
+
 typedef struct __attribute__((packed)) {
     uint16_t vendor_id;
     uint16_t device_id;
@@ -22,21 +30,62 @@ typedef struct __attribute__((packed)) {
     uint8_t master_latency_timer;
     uint8_t header_type;
     uint8_t bist;
-    uint64_t pci_base_address_register;
+    union {
+        uint32_t base_address_register_0;
+        pci_base_address_register_t decoded_base_address_register_0;
+    };
+    uint32_t base_address_register_1;
 } pci_configuration_space_header_t;
 
+uint64_t get_base_address_from_pci_bar(pci_configuration_space_header_t* header) {
+    if (NULL == header) {
+        return (uint64_t)NULL;
+    }
+
+    uint64_t low_base_address =  (uint64_t)header->decoded_base_address_register_0.base_address;
+    uint64_t high_base_address = (uint64_t)header->base_address_register_1;
+    return (high_base_address << 32) | low_base_address;
+}
+
+#define PCI_CMD_MEMORY  (1u << 1)
+#define PCI_CMD_MASTER  (1u << 2)
 #define PCI_CONFIGURATION_SPACE_HEADER_SIZE 64
 #define PCI_CONFIGURATION_SPACE_SIZE 4096
 #define BUS_COUNT 256
 #define DEVICE_COUNT 32 // 32 PCI Devices for every PCI Bus
 
-pci_configuration_space_header_t get_header_at(uint8_t bus, uint8_t device, uint8_t function) {
+pci_configuration_space_header_t get_pci_header_at(uint8_t bus, uint8_t device, uint8_t function) {
     volatile char* ecam_address = (char*)(ECAM_VIRTUAL_ADDRESS + ((bus << 20) | (device << 15) | (function << 12)));
-   // LOG_LINE_NEWLINE_HEX((uint64_t)ecam_address);
     return *((pci_configuration_space_header_t*)ecam_address);
 }
 
-void get_all_vendor_and_devicce_ids(pci_configuration_space_header_t* entries, size_t how_many) {
+pci_configuration_space_header_t* get_true_pci_header_at(uint8_t bus, uint8_t device, uint8_t function) {
+    volatile char* ecam_address = (char*)(ECAM_VIRTUAL_ADDRESS + ((bus << 20) | (device << 15) | (function << 12)));
+    return (pci_configuration_space_header_t*)ecam_address;
+}
+
+
+
+bool get_bus_device_function(uint16_t vendor_id, uint16_t device_id, uint8_t* bus, uint8_t* device, uint8_t* function) {
+
+    if (NULL == bus || NULL == device || NULL == function) {
+            return false;
+    }
+    for (size_t b = 0; b < BUS_COUNT; b++) {
+        for (size_t d = 0; d < DEVICE_COUNT; d++) {
+           pci_configuration_space_header_t header = get_pci_header_at(b, d, 0);
+            if (header.vendor_id == vendor_id && header.device_id == device_id) {
+                *bus = b;
+                *device = d;
+                *function = 0;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void get_all_vendor_and_devices_ids(pci_configuration_space_header_t* entries, size_t how_many) {
     if (NULL == entries) {
         return;
     }
@@ -49,7 +98,7 @@ void get_all_vendor_and_devicce_ids(pci_configuration_space_header_t* entries, s
             if (count >= how_many) {
                 return;
             }
-            pci_configuration_space_header_t header = get_header_at((char)bus, (char)device, 0);
+            pci_configuration_space_header_t header = get_pci_header_at((char)bus, (char)device, 0);
             if (header.vendor_id != 0xFFFF) {
                 entries[count++] = header;
             }

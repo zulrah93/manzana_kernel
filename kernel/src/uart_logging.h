@@ -128,7 +128,7 @@ void log_file_line_number(int32_t line, char* file_name, uint64_t number, bool n
 
 #define LOG_NUMBER(number) log_number(number, false, false);
 
-#define LOG_NEWLINE_NUMBER(number) log_number(number, true);
+#define LOG_NEWLINE_NUMBER(number) log_number(number, true, false);
 
 #define LOG_HEX(number) log_number(number, false, true);
 
@@ -139,9 +139,9 @@ void log_file_line_number(int32_t line, char* file_name, uint64_t number, bool n
 
 #define LOG_LINE_NEWLINE_STRING(string) log_file_line_string(__LINE__, __FILE__, string, true);
 
-#define LOG_LINE_NUMBER(number) log_file_line_number(__LINE__, __FILE__, number, false);
+#define LOG_LINE_NUMBER(number) log_file_line_number(__LINE__, __FILE__, number, false, false);
 
-#define LOG_LINE_NEWLINE_NUMBER(number) log_file_line_number(__LINE__, __FILE__, number, true);
+#define LOG_LINE_NEWLINE_NUMBER(number) log_file_line_number(__LINE__, __FILE__, number, true, false);
 
 #define LOG_LINE_HEX(number) log_file_line_number(__LINE__, __FILE__, number, false, true);
 
