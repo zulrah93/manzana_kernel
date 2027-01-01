@@ -10,6 +10,8 @@
 
 #define HEAP_PHYSICAL_ADDRESS (0x100000000UL)
 
+#define CORB_PHYSICAL_ADDRESS (0x80000000UL)
+#define CORB_VIRTUAL_ADDRESS (0xfffffffff0000000ULL)
 
 
 #define VMM_WRITE       (1u << 0)
@@ -272,6 +274,7 @@ void vmm_init(struct limine_memmap_response *memmap,
     }
     must_map(kernel_root, UART_VIRTUAL_ADDRESS, UART_PHYSICAL_ADDRESS, VMM_WRITE | VMM_DEVICE);
     must_map(kernel_root, INTEL_HDA_VIRTUAL_ADDRESS, INTEL_HDA_PHYSICAL_ADDRESS, VMM_WRITE | VMM_DEVICE);
+    must_map(kernel_root, CORB_VIRTUAL_ADDRESS, CORB_PHYSICAL_ADDRESS, VMM_WRITE | VMM_DEVICE);
 
     for (size_t page_count = 0; page_count < HEAP_SIZE_IN_PAGES; page_count++) {
         must_map(kernel_root, HEAP_VIRTUAL_ADDRESS + (page_count * PAGE_SIZE),

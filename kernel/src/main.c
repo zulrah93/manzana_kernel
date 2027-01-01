@@ -99,6 +99,30 @@ void kmain(void) {
 
     if (!initalize_intel_hda()) {
         LOG_LINE_NEWLINE_STRING("Failed to initialize Intel-HDA PCI Device :(");
+        return;
+    }
+
+
+    intel_hda_rirb_size_t* rirb_size_register = get_writeable_rirb_size_register();
+    if ((rirb_size_register->rirb_capabilities) & two_entries_mask) {
+        LOG_LINE_NEWLINE_STRING("2 Entries RIRB Size Supported!");
+    }
+    if ((rirb_size_register->rirb_capabilities) & sixteen_entries_mask) {
+        LOG_LINE_NEWLINE_STRING("16 Entries RIRB Size Supported!");
+    }
+    if ((rirb_size_register->rirb_capabilities) & two_fifty_six_entries_mask) {
+        LOG_LINE_NEWLINE_STRING("256 Entries RIRB Size Supported!");
+    }
+
+    intel_hda_corb_size_t* corb_size_register = get_writeable_corb_size_register();
+    if ((corb_size_register->corb_capabilities) & two_entries_mask) {
+        LOG_LINE_NEWLINE_STRING("2 Entries CORB Size Supported!");
+    }
+    if ((corb_size_register->corb_capabilities) & sixteen_entries_mask) {
+        LOG_LINE_NEWLINE_STRING("16 Entries CORB Size Supported!");
+    }
+    if ((corb_size_register->corb_capabilities) & two_fifty_six_entries_mask) {
+        LOG_LINE_NEWLINE_STRING("256 Entries CORB Size Supported!");
     }
 
     const size_t how_many = 3;
